@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banking Test Data Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Mono',monospace;background:#0a0e1a;color:#c9d4f0;min-height:100vh;font-size:13px}
+:root{
+  --bg0:#0a0e1a;--bg1:#111827;--bg2:#1a2235;--bg3:#222d42;
+  --border:#2a3a5c;--border2:#3a4f78;
+  --text:#c9d4f0;--muted:#6b7fa8;--dim:#3d4f73;
+  --blue:#4a90d9;--blue2:#2563a8;--cyan:#00d4ff;
+  --green:#22c55e;--green2:#166534;
+  --amber:#f59e0b;--amber2:#78350f;
+  --red:#ef4444;--red2:#7f1d1d;
+  --purple:#a855f7;
+  --accent:#0ff;
+  --radius:6px;
+}
+
+.app{display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+.topbar{background:var(--bg1);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.topbar-logo{font-size:14px;font-weight:600;color:#fff;letter-spacing:0.05em;display:flex;align-items:center;gap:8px}
+.topbar-logo span{color:var(--cyan)}
+.topbar-badge{font-size:10px;background:var(--bg3);border:1px solid var(--border2);color:var(--muted);padding:2px 8px;border-radius:99px;letter-spacing:0.08em}
+.topbar-status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+.layout{display:grid;grid-template-columns:200px 1fr;height:calc(100vh - 52px)}
+.sidebar{background:var(--bg1);border-right:1px solid var(--border);padding:16px 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section{padding:8px 16px 4px;font-size:10px;color:var(--dim);letter-spacing:0.1em;font-weight:600}
+.nav-item{padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--muted);transition:all .15s;font-size:12px;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--bg2)}
+.nav-item.active{color:var(--cyan);background:var(--bg2);border-left-color:var(--cyan)}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:99px;min-width:16px;text-align:center}
+.nav-badge.blue{background:var(--blue2)}
+
+.main{overflow-y:auto;background:var(--bg0)}
+.page{padding:24px;max-width:960px}
+.page-header{margin-bottom:24px}
+.page-title{font-size:20px;font-weight:600;color:#fff;font-family:'IBM Plex Sans',sans-serif}
+.page-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card-title{font-size:12px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:0.05em}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:8px 10px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;transition:border .15s}
+input:focus,select:focus{border-color:var(--blue)}
+select option{background:var(--bg2)}
+
+.btn{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#5a9fe8}
+.btn-success{background:#166534;color:var(--green);border:1px solid var(--green2)}
+.btn-success:hover{background:#15803d}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-sm{padding:4px 10px;font-size:11px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:10px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:600;color:#fff;font-family:'IBM Plex Sans',sans-serif}
+.stat-value.green{color:var(--green)}
+.stat-value.red{color:var(--red)}
+.stat-value.amber{color:var(--amber)}
+.stat-sub{font-size:10px;color:var(--dim);margin-top:3px}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 12px;font-size:10px;color:var(--muted);letter-spacing:0.08em;border-bottom:1px solid var(--border);font-weight:500;text-transform:uppercase}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500;letter-spacing:0.04em}
+.tag-blue{background:#1e3a5f;color:#60a5fa}
+.tag-green{background:#14532d;color:#4ade80}
+.tag-amber{background:#451a03;color:#fbbf24}
+.tag-red{background:#450a0a;color:#f87171}
+.tag-purple{background:#2e1065;color:#c084fc}
+.tag-gray{background:var(--bg3);color:var(--muted)}
+
+.alert-banner{background:linear-gradient(135deg,#450a0a,#7f1d1d);border:1px solid var(--red2);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;animation:alertPulse 2s infinite}
+@keyframes alertPulse{0%,100%{border-color:#ef4444}50%{border-color:#7f1d1d}}
+.alert-icon{font-size:20px;flex-shrink:0}
+.alert-title{font-size:13px;font-weight:600;color:#fca5a5}
+.alert-body{font-size:11px;color:#fca5a5;opacity:0.8;margin-top:2px}
+.alert-meta{margin-left:auto;text-align:right;font-size:10px;color:#f87171}
+
+.scenario-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:all .15s;margin-bottom:8px}
+.scenario-card:hover{border-color:var(--border2)}
+.scenario-card.selected{border-color:var(--cyan);background:rgba(0,212,255,0.05)}
+.scenario-name{font-size:13px;font-weight:500;color:#fff;margin-bottom:4px}
+.scenario-desc{font-size:11px;color:var(--muted)}
+.scenario-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+.progress{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-bar{height:100%;border-radius:2px;transition:width .3s;background:var(--green)}
+.progress-bar.red{background:var(--red)}
+.progress-bar.amber{background:var(--amber)}
+
+.log-entry{padding:6px 12px;border-bottom:1px solid var(--border);font-size:11px;display:flex;gap:8px;align-items:flex-start}
+.log-time{color:var(--dim);flex-shrink:0;font-size:10px;padding-top:1px;min-width:68px}
+.log-msg{color:var(--muted)}
+.log-msg.success{color:var(--green)}
+.log-msg.warn{color:var(--amber)}
+.log-msg.error{color:var(--red)}
+.log-msg.info{color:var(--cyan)}
+
+.empty-state{text-align:center;padding:40px;color:var(--dim)}
+.empty-state-icon{font-size:32px;margin-bottom:8px}
+.empty-state-text{font-size:12px}
+
+.form-row{margin-bottom:12px}
+.acct-id{font-size:10px;color:var(--dim);font-family:'IBM Plex Mono',monospace}
+
+.fed-alert-row{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:4px;padding:10px 14px;margin-bottom:8px}
+.fed-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.fed-title{font-size:12px;font-weight:600;color:#fca5a5}
+.fed-body{font-size:11px;color:#f87171;opacity:0.8}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;animation:pulse 1.5s infinite}
+
+.section-divider{display:flex;align-items:center;gap:8px;margin:20px 0 16px;color:var(--dim);font-size:10px;letter-spacing:0.1em;text-transform:uppercase}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <rect x="1" y="7" width="16" height="10" rx="2" fill="#1e3a5f" stroke="#4a90d9" stroke-width="1"/>
+      <rect x="4" y="4" width="10" height="5" rx="1" fill="#2a4f7a"/>
+      <rect x="7" y="1" width="4" height="4" rx="1" fill="#4a90d9"/>
+      <rect x="6" y="10" width="2" height="4" rx="1" fill="#4a90d9"/>
+      <rect x="10" y="10" width="2" height="4" rx="1" fill="#4a90d9"/>
+    </svg>
+    <span>BANK<span style="color:var(--muted)">|</span>TEST</span>
+    <span style="color:var(--cyan)">PORTAL</span>
+  </div>
+  <span class="topbar-badge">v2.4.1-qa</span>
+  <div class="topbar-status">
+    <div class="dot" id="status-dot"></div>
+    <span>Federal Bank relay: CONNECTED</span>
+    <span style="color:var(--border2)">|</span>
+    <span id="alert-count-top" style="color:var(--red)"></span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-section">WORKSPACE</div>
+    <div class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('scenarios')" id="nav-scenarios">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="1" width="12" height="2" rx="1"/><rect x="1" y="5" width="8" height="2" rx="1"/><rect x="1" y="9" width="10" height="2" rx="1"/><rect x="1" y="12" width="6" height="1" rx="0.5"/></svg>
+      Scenarios
+    </div>
+
+    <div class="nav-section" style="margin-top:8px">DATA</div>
+    <div class="nav-item" onclick="navigate('customers')" id="nav-customers">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><circle cx="7" cy="4" r="3"/><path d="M1 13c0-3.3 2.7-6 6-6s6 2.7 6 6H1z"/></svg>
+      Customers
+      <span class="nav-badge blue" id="nav-cust-count">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('accounts')" id="nav-accounts">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="3" width="12" height="9" rx="2"/><path d="M1 6h12"/><rect x="3" y="8" width="3" height="1.5" rx="0.5"/></svg>
+      Accounts
+      <span class="nav-badge blue" id="nav-acct-count">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('transactions')" id="nav-transactions">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 4h10M8 2l4 2-4 2M12 10H2M6 8l-4 2 4 2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      Transactions
+      <span class="nav-badge blue" id="nav-txn-count">0</span>
+    </div>
+
+    <div class="nav-section" style="margin-top:8px">MONITORING</div>
+    <div class="nav-item" onclick="navigate('alerts')" id="nav-alerts">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M7 1L1 12h12L7 1z"/><rect x="6.5" y="6" width="1" height="3" rx="0.5"/><circle cx="7" cy="10.5" r="0.6"/></svg>
+      Fed Alerts
+      <span class="nav-badge" id="nav-alert-count" style="display:none">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('auditlog')" id="nav-auditlog">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="10" height="12" rx="1"/><rect x="4" y="4" width="6" height="1" rx="0.5"/><rect x="4" y="6" width="6" height="1" rx="0.5"/><rect x="4" y="8" width="4" height="1" rx="0.5"/></svg>
+      Audit Log
+    </div>
+
+    <div style="flex:1"></div>
+    <div style="padding:12px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--dim)">
+      <div style="margin-bottom:2px">FEDERAL THRESHOLD</div>
+      <div style="color:var(--amber);font-weight:600">$1,000,000.00</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main" id="main">
+    <div style="display:none" id="page-dashboard" class="page"></div>
+    <div style="display:none" id="page-scenarios" class="page"></div>
+    <div style="display:none" id="page-customers" class="page"></div>
+    <div style="display:none" id="page-accounts" class="page"></div>
+    <div style="display:none" id="page-transactions" class="page"></div>
+    <div style="display:none" id="page-alerts" class="page"></div>
+    <div style="display:none" id="page-auditlog" class="page"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ─── DATABASE ────────────────────────────────────────────────────────────────
+const DB = {
+  customers: [],
+  accounts: [],
+  transactions: [],
+  alerts: [],
+  logs: [],
+  nextCustomerId: 1001,
+  nextAccountId: 9001,
+  nextTxnId: 7001
+};
+
+const THRESHOLD = 1000000;
+
+// ─── LOGGING ─────────────────────────────────────────────────────────────────
+function log(msg, type = 'info') {
+  const now = new Date();
+  DB.logs.unshift({ time: now.toLocaleTimeString(), msg, type });
+  if (DB.logs.length > 200) DB.logs.pop();
+}
+
+// ─── FEDERAL ALERT LOGIC ─────────────────────────────────────────────────────
+function checkFedAlert(account) {
+  if (account.balance > THRESHOLD) {
+    const existing = DB.alerts.find(a => a.accountId === account.id && a.active);
+    if (!existing) {
+      const alert = {
+        id: 'ALT-' + String(DB.alerts.length + 1).padStart(4, '0'),
+        accountId: account.id,
+        customerId: account.customerId,
+        balance: account.balance,
+        triggeredAt: new Date().toLocaleString(),
+        active: true,
+        message: `Account ${account.id} exceeded federal threshold. Balance: $${account.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+      };
+      DB.alerts.unshift(alert);
+      log(`[FEDERAL ALERT] Account ${account.id} triggered — Balance $${account.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, 'error');
+      updateBadges();
+      return true;
+    }
+  } else {
+    const idx = DB.alerts.findIndex(a => a.accountId === account.id && a.active);
+    if (idx > -1) DB.alerts[idx].active = false;
+  }
+  return false;
+}
+
+// ─── BADGE UPDATES ────────────────────────────────────────────────────────────
+function updateBadges() {
+  const activeAlerts = DB.alerts.filter(a => a.active).length;
+  const alertEl = document.getElementById('nav-alert-count');
+  const topEl = document.getElementById('alert-count-top');
+  if (activeAlerts > 0) {
+    alertEl.style.display = '';
+    alertEl.textContent = activeAlerts;
+    topEl.textContent = activeAlerts + ' FEDERAL ALERT' + (activeAlerts > 1 ? 'S' : '');
+  } else {
+    alertEl.style.display = 'none';
+    topEl.textContent = '';
+  }
+  document.getElementById('nav-cust-count').textContent = DB.customers.length;
+  document.getElementById('nav-acct-count').textContent = DB.accounts.length;
+  document.getElementById('nav-txn-count').textContent = DB.transactions.length;
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + page).classList.add('active');
+  document.querySelectorAll('[id^=page-]').forEach(p => p.style.display = 'none');
+  const p = document.getElementById('page-' + page);
+  p.style.display = 'block';
+  p.classList.add('fade-in');
+  setTimeout(() => p.classList.remove('fade-in'), 400);
+  renders[page]();
+}
+
+const renders = {
+  dashboard: renderDashboard,
+  scenarios: renderScenarios,
+  customers: renderCustomers,
+  accounts: renderAccounts,
+  transactions: renderTransactions,
+  alerts: renderAlerts,
+  auditlog: renderAuditLog
+};
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const p = document.getElementById('page-dashboard');
+  const totalBal = DB.accounts.reduce((s, a) => s + a.balance, 0);
+  const activeAlerts = DB.alerts.filter(a => a.active).length;
+  const over = DB.accounts.filter(a => a.balance > THRESHOLD).length;
+
+  let alertBanner = '';
+  if (activeAlerts > 0) {
+    alertBanner = `<div class="alert-banner">
+      <div class="alert-icon">⚠</div>
+      <div>
+        <div class="alert-title">FEDERAL BANK NOTIFICATION TRIGGERED</div>
+        <div class="alert-body">${activeAlerts} account(s) exceeding $1,000,000 threshold. Simulated notification sent to Federal Reserve monitoring system.</div>
+      </div>
+      <div class="alert-meta">${activeAlerts} ACTIVE<br>ALERT${activeAlerts > 1 ? 'S' : ''}</div>
+    </div>`;
+  }
+
+  let recentAlerts = '<div class="empty-state"><div class="empty-state-icon">✓</div><div class="empty-state-text">No federal alerts triggered</div></div>';
+  if (DB.alerts.length > 0) {
+    recentAlerts = DB.alerts.slice(0, 5).map(a => `
+      <div class="fed-alert-row">
+        <div class="fed-header">
+          <div class="pulse-dot" style="${a.active ? '' : 'background:var(--dim);animation:none'}"></div>
+          <div class="fed-title">${a.id} — Acct ${a.accountId}</div>
+          <span class="tag ${a.active ? 'tag-red' : 'tag-gray'}" style="margin-left:auto">${a.active ? 'ACTIVE' : 'RESOLVED'}</span>
+        </div>
+        <div class="fed-body">$${a.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })} — ${a.triggeredAt}</div>
+      </div>`).join('');
+  }
+
+  const recentTxns = DB.transactions.slice(0, 5);
+  const txnRows = recentTxns.length
+    ? recentTxns.map(t => {
+        const acct = DB.accounts.find(a => a.id === t.accountId);
+        const cust = acct ? DB.customers.find(c => c.id === acct.customerId) : null;
+        return `<tr>
+          <td><span class="acct-id">${t.id}</span></td>
+          <td>${cust ? cust.name : '—'}</td>
+          <td class="acct-id">${t.accountId}</td>
+          <td style="color:var(--green)">+$${t.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          <td><span class="tag tag-green">DEPOSIT</span></td>
+          <td style="color:var(--muted)">${t.timestamp}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="6" style="text-align:center;color:var(--dim);padding:20px">No transactions yet</td></tr>`;
+
+  p.innerHTML = `
+    ${alertBanner}
+    <div class="page-header">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Real-time overview of banking test data environment</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-value">${DB.customers.length}</div>
+        <div class="stat-sub">${DB.customers.filter(c => c.type === 'corporate').length} corporate · ${DB.customers.filter(c => c.type === 'individual').length} individual</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Total Accounts</div>
+        <div class="stat-value">${DB.accounts.length}</div>
+        <div class="stat-sub">${over} over threshold</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Total Portfolio</div>
+        <div class="stat-value ${totalBal > THRESHOLD ? 'red' : ''}" style="font-size:${totalBal >= 1000000 ? '16px' : '22px'}">$${totalBal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+        <div class="stat-sub">${totalBal > THRESHOLD ? '⚠ Threshold exceeded' : ''}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Fed Alerts</div>
+        <div class="stat-value ${activeAlerts > 0 ? 'red' : 'green'}">${activeAlerts}</div>
+        <div class="stat-sub">${DB.transactions.length} total transactions</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Federal Alerts</div>
+      ${recentAlerts}
+    </div>
+    <div class="card">
+      <div class="card-title">Recent Transactions</div>
+      <table>
+        <thead><tr><th>TXN ID</th><th>Customer</th><th>Account</th><th>Amount</th><th>Type</th><th>Time</th></tr></thead>
+        <tbody>${txnRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ─── SCENARIOS ────────────────────────────────────────────────────────────────
+const SCENARIOS = [
+  {
+    id: 'SCN001', name: 'High-Value Corporate Trigger',
+    desc: 'Creates 2 corporate customers with accounts that breach the $1M threshold via deposits',
+    tags: ['corporate', 'alert', 'threshold'],
+    params: [
+      { type: 'customer', name: 'TechCorp Holdings Ltd', age: 'corporate', custType: 'corporate' },
+      { type: 'customer', name: 'Global Finance Partners', age: 'corporate', custType: 'corporate' },
+      { type: 'account', custIdx: 0, balance: 500000 },
+      { type: 'account', custIdx: 1, balance: 400000 },
+      { type: 'deposit', acctIdx: 0, amount: 600000 },
+      { type: 'deposit', acctIdx: 1, amount: 250000 }
+    ]
+  },
+  {
+    id: 'SCN002', name: 'Mixed Portfolio — Under Threshold',
+    desc: 'Individual & corporate customers with balances staying under the federal limit',
+    tags: ['mixed', 'no-alert'],
+    params: [
+      { type: 'customer', name: 'Jane Doe', age: 'adult', custType: 'individual' },
+      { type: 'customer', name: 'Acme Corp', age: 'corporate', custType: 'corporate' },
+      { type: 'account', custIdx: 0, balance: 75000 },
+      { type: 'account', custIdx: 1, balance: 300000 },
+      { type: 'deposit', acctIdx: 0, amount: 50000 },
+      { type: 'deposit', acctIdx: 1, amount: 100000 }
+    ]
+  },
+  {
+    id: 'SCN003', name: 'Mass Individual Accounts',
+    desc: '5 individual customers each with mid-range accounts to test multi-customer scenarios',
+    tags: ['individual', 'multi'],
+    params: [
+      { type: 'customer', name: 'Alice Morgan', age: 'adult', custType: 'individual' },
+      { type: 'customer', name: 'Bob Chen', age: 'senior', custType: 'individual' },
+      { type: 'customer', name: 'Carol White', age: 'adult', custType: 'individual' },
+      { type: 'customer', name: 'Dan Rivera', age: 'young', custType: 'individual' },
+      { type: 'customer', name: 'Eve Zhang', age: 'senior', custType: 'individual' },
+      { type: 'account', custIdx: 0, balance: 120000 },
+      { type: 'account', custIdx: 1, balance: 85000 },
+      { type: 'account', custIdx: 2, balance: 200000 },
+      { type: 'account', custIdx: 3, balance: 45000 },
+      { type: 'account', custIdx: 4, balance: 300000 }
+    ]
+  },
+  {
+    id: 'SCN004', name: 'Edge Case — Exact Threshold',
+    desc: 'Deposits bringing balance to exactly $1,000,000 — no alert should fire',
+    tags: ['edge-case', 'boundary'],
+    params: [
+      { type: 'customer', name: 'Threshold Test Corp', age: 'corporate', custType: 'corporate' },
+      { type: 'account', custIdx: 0, balance: 500000 },
+      { type: 'deposit', acctIdx: 0, amount: 500000 }
+    ]
+  }
+];
+
+let scenarioPreview = null;
+
+function renderScenarios() {
+  const p = document.getElementById('page-scenarios');
+  const preview = scenarioPreview ? buildScenarioPreview(scenarioPreview)
+    : '<div class="empty-state"><div class="empty-state-icon">◎</div><div class="empty-state-text">Select a scenario to preview</div></div>';
+
+  p.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Test Scenarios</div>
+      <div class="page-sub">Predefined test scenarios for rapid environment setup</div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="card-title" style="margin-bottom:12px">PREDEFINED SCENARIOS</div>
+        ${SCENARIOS.map(s => `
+          <div class="scenario-card ${scenarioPreview && scenarioPreview.id === s.id ? 'selected' : ''}" onclick="previewScenario('${s.id}')">
+            <div class="scenario-name">${s.name}</div>
+            <div class="scenario-desc">${s.desc}</div>
+            <div class="scenario-tags">${s.tags.map(t => `<span class="tag tag-blue">${t}</span>`).join('')}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:12px">SCENARIO PREVIEW</div>
+        <div id="scenario-preview-area">${preview}</div>
+        ${scenarioPreview ? `<div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary" onclick="executeScenario('${scenarioPreview.id}')">▶ Execute Scenario</button>
+          <button class="btn btn-ghost btn-sm" onclick="scenarioPreview=null;renderScenarios()">Clear</button>
+        </div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function buildScenarioPreview(s) {
+  const custs = s.params.filter(p => p.type === 'customer');
+  const accts = s.params.filter(p => p.type === 'account');
+  const deps = s.params.filter(p => p.type === 'deposit');
+  const finalBalances = accts.map((a, i) => {
+    const d = deps.filter(d => d.acctIdx === i).reduce((s, d) => s + d.amount, 0);
+    return a.balance + d;
+  });
+  return `
+    <div class="card-title">${s.name}</div>
+    <div class="section-divider">Customers (${custs.length})</div>
+    ${custs.map(c => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px">
+      <span class="tag ${c.custType === 'corporate' ? 'tag-purple' : 'tag-blue'}">${c.custType}</span>
+      <span>${c.name}</span>
+      <span class="tag tag-gray">${c.age}</span>
+    </div>`).join('')}
+    <div class="section-divider">Accounts & Final Balances</div>
+    ${accts.map((a, i) => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px">
+      <span style="color:var(--muted)">→ ${custs[a.custIdx] ? custs[a.custIdx].name : '?'}</span>
+      <span style="margin-left:auto;font-weight:600;color:${finalBalances[i] > THRESHOLD ? 'var(--red)' : 'var(--green)'}">$${finalBalances[i].toLocaleString()}</span>
+      ${finalBalances[i] > THRESHOLD ? '<span class="tag tag-red">ALERT</span>' : '<span class="tag tag-green">OK</span>'}
+    </div>`).join('')}
+    ${deps.length ? `<div class="section-divider">Deposits (${deps.length})</div>
+    ${deps.map(d => `<div style="font-size:11px;color:var(--muted);margin-bottom:4px">Acct[${d.acctIdx}] +$${d.amount.toLocaleString()}</div>`).join('')}` : ''}
+  `;
+}
+
+function previewScenario(id) {
+  scenarioPreview = SCENARIOS.find(s => s.id === id);
+  renderScenarios();
+}
+
+function executeScenario(id) {
+  const s = SCENARIOS.find(x => x.id === id);
+  if (!s) return;
+  const createdCustomers = [];
+  const createdAccounts = [];
+  s.params.forEach(param => {
+    if (param.type === 'customer') {
+      const c = { id: 'C-' + DB.nextCustomerId++, name: param.name, age: param.age, type: param.custType, createdAt: new Date().toLocaleTimeString(), accounts: 0 };
+      DB.customers.unshift(c); createdCustomers.push(c);
+      log(`Customer created: ${c.name} (${c.id})`, 'success');
+    } else if (param.type === 'account') {
+      const cust = createdCustomers[param.custIdx];
+      if (cust) {
+        const a = { id: 'A-' + DB.nextAccountId++, customerId: cust.id, balance: param.balance, createdAt: new Date().toLocaleTimeString(), status: 'active' };
+        DB.accounts.unshift(a); createdAccounts.push(a); cust.accounts++;
+        log(`Account created: ${a.id} for ${cust.name}, balance $${a.balance.toLocaleString()}`, 'success');
+        checkFedAlert(a);
+      }
+    } else if (param.type === 'deposit') {
+      const acct = createdAccounts[param.acctIdx];
+      if (acct) {
+        acct.balance += param.amount;
+        const t = { id: 'T-' + DB.nextTxnId++, accountId: acct.id, amount: param.amount, type: 'deposit', balanceAfter: acct.balance, timestamp: new Date().toLocaleTimeString() };
+        DB.transactions.unshift(t);
+        log(`Deposit: $${param.amount.toLocaleString()} to ${acct.id} — balance $${acct.balance.toLocaleString()}`, 'info');
+        checkFedAlert(acct);
+      }
+    }
+  });
+  updateBadges();
+  scenarioPreview = null;
+  navigate('dashboard');
+}
+
+// ─── CUSTOMERS ────────────────────────────────────────────────────────────────
+function renderCustomers() {
+  const p = document.getElementById('page-customers');
+  const rows = DB.customers.length
+    ? DB.customers.map(c => {
+        const accts = DB.accounts.filter(a => a.customerId === c.id);
+        const totalBal = accts.reduce((s, a) => s + a.balance, 0);
+        return `<tr>
+          <td><span class="acct-id">${c.id}</span></td>
+          <td style="font-weight:500">${c.name}</td>
+          <td><span class="tag ${c.type === 'corporate' ? 'tag-purple' : c.type === 'joint' ? 'tag-amber' : 'tag-blue'}">${c.type}</span></td>
+          <td><span class="tag tag-gray">${c.age}</span></td>
+          <td>${accts.length}</td>
+          <td style="${totalBal > THRESHOLD ? 'color:var(--red)' : ''}">$${totalBal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          <td style="color:var(--muted)">${c.createdAt}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--dim)">No customers yet — create one below</td></tr>`;
+
+  p.innerHTML = `
+    <div class="page-header"><div class="page-title">Customers</div><div class="page-sub">Manage customer records for test scenarios</div></div>
+    <div class="card">
+      <div class="card-title">Customer Registry</div>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Age Group</th><th>Accounts</th><th>Total Balance</th><th>Created</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Create Customer</div>
+      <div class="grid3">
+        <div class="form-row"><label>FULL NAME</label><input id="c-name" placeholder="e.g. Jane Doe" /></div>
+        <div class="form-row"><label>AGE GROUP</label>
+          <select id="c-age">
+            <option value="young">Young (18–25)</option>
+            <option value="adult" selected>Adult (26–50)</option>
+            <option value="senior">Senior (51+)</option>
+            <option value="corporate">Corporate entity</option>
+          </select>
+        </div>
+        <div class="form-row"><label>CUSTOMER TYPE</label>
+          <select id="c-type">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+            <option value="joint">Joint</option>
+            <option value="trust">Trust</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="createCustomer()">+ Create Customer</button>
+    </div>
+  `;
+}
+
+function createCustomer() {
+  const name = document.getElementById('c-name').value.trim();
+  const age = document.getElementById('c-age').value;
+  const type = document.getElementById('c-type').value;
+  if (!name) { alert('Name is required'); return; }
+  const c = { id: 'C-' + DB.nextCustomerId++, name, age, type, createdAt: new Date().toLocaleTimeString(), accounts: 0 };
+  DB.customers.unshift(c);
+  log(`Customer created: ${c.name} (${c.id})`, 'success');
+  updateBadges();
+  renderCustomers();
+}
+
+// ─── ACCOUNTS ─────────────────────────────────────────────────────────────────
+function renderAccounts() {
+  const p = document.getElementById('page-accounts');
+  const custOptions = DB.customers.map(c => `<option value="${c.id}">[${c.id}] ${c.name} (${c.type})</option>`).join('');
+
+  const rows = DB.accounts.length
+    ? DB.accounts.map(a => {
+        const cust = DB.customers.find(c => c.id === a.customerId);
+        const over = a.balance > THRESHOLD;
+        const txns = DB.transactions.filter(t => t.accountId === a.id).length;
+        return `<tr>
+          <td><span class="acct-id">${a.id}</span></td>
+          <td>${cust ? cust.name : '—'}</td>
+          <td><span class="tag ${cust && cust.type === 'corporate' ? 'tag-purple' : 'tag-blue'}">${cust ? cust.type : '—'}</span></td>
+          <td style="${over ? 'color:var(--red);font-weight:600' : ''}">$${a.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          <td>
+            <div class="progress" style="width:100px">
+              <div class="progress-bar ${over ? 'red' : a.balance > 800000 ? 'amber' : ''}" style="width:${Math.min(100, a.balance / THRESHOLD * 100)}%"></div>
+            </div>
+          </td>
+          <td>${over ? '<span class="tag tag-red">⚠ ALERT</span>' : '<span class="tag tag-green">OK</span>'}</td>
+          <td>${txns}</td>
+          <td style="color:var(--muted)">${a.createdAt}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--dim)">No accounts yet</td></tr>`;
+
+  p.innerHTML = `
+    <div class="page-header"><div class="page-title">Accounts</div><div class="page-sub">Accounts linked to customers with real-time balance monitoring</div></div>
+    <div class="card">
+      <div class="card-title">Account Ledger</div>
+      <table>
+        <thead><tr><th>Account ID</th><th>Customer</th><th>Type</th><th>Balance</th><th>Threshold %</th><th>Status</th><th>Txns</th><th>Created</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Create Account</div>
+      ${DB.customers.length === 0
+        ? '<div class="empty-state" style="padding:16px"><div class="empty-state-text">Create a customer first to link an account</div></div>'
+        : `<div class="grid2">
+            <div class="form-row"><label>CUSTOMER</label><select id="a-cust">${custOptions}</select></div>
+            <div class="form-row"><label>INITIAL BALANCE ($)</label><input id="a-bal" type="number" min="0" step="100" placeholder="e.g. 50000" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="createAccount()">+ Create Account</button>`}
+    </div>
+  `;
+}
+
+function createAccount() {
+  const custId = document.getElementById('a-cust').value;
+  const bal = parseFloat(document.getElementById('a-bal').value) || 0;
+  if (!custId) { alert('Select a customer'); return; }
+  const cust = DB.customers.find(c => c.id === custId);
+  const a = { id: 'A-' + DB.nextAccountId++, customerId: custId, balance: bal, createdAt: new Date().toLocaleTimeString(), status: 'active' };
+  DB.accounts.unshift(a);
+  if (cust) cust.accounts++;
+  const alerted = checkFedAlert(a);
+  log(`Account ${a.id} created for ${cust ? cust.name : '?'} with $${bal.toLocaleString()}${alerted ? ' — FEDERAL ALERT TRIGGERED' : ''}`, alerted ? 'error' : 'success');
+  updateBadges();
+  renderAccounts();
+}
+
+// ─── TRANSACTIONS ─────────────────────────────────────────────────────────────
+function renderTransactions() {
+  const p = document.getElementById('page-transactions');
+  const acctOptions = DB.accounts.map(a => {
+    const c = DB.customers.find(x => x.id === a.customerId);
+    return `<option value="${a.id}">[${a.id}] ${c ? c.name : '?'} — $${a.balance.toLocaleString()}</option>`;
+  }).join('');
+
+  const rows = DB.transactions.length
+    ? DB.transactions.map(t => {
+        const acct = DB.accounts.find(a => a.id === t.accountId);
+        const cust = acct ? DB.customers.find(c => c.id === acct.customerId) : null;
+        return `<tr>
+          <td><span class="acct-id">${t.id}</span></td>
+          <td class="acct-id">${t.accountId}</td>
+          <td>${cust ? cust.name : '—'}</td>
+          <td style="color:var(--green)">+$${t.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          <td>$${t.balanceAfter.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          <td>${t.balanceAfter > THRESHOLD ? '<span class="tag tag-red">ALERT</span>' : '<span class="tag tag-green">OK</span>'}</td>
+          <td style="color:var(--muted)">${t.timestamp}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--dim)">No transactions yet</td></tr>`;
+
+  p.innerHTML = `
+    <div class="page-header"><div class="page-title">Transactions</div><div class="page-sub">Deposit transactions with real-time balance and alert tracking</div></div>
+    <div class="card">
+      <div class="card-title">Perform Deposit</div>
+      ${DB.accounts.length === 0
+        ? '<div class="empty-state" style="padding:16px"><div class="empty-state-text">Create an account first to perform transactions</div></div>'
+        : `<div class="grid3">
+            <div class="form-row"><label>ACCOUNT</label><select id="t-acct">${acctOptions}</select></div>
+            <div class="form-row"><label>DEPOSIT AMOUNT ($)</label><input id="t-amt" type="number" min="1" step="1000" placeholder="e.g. 250000" /></div>
+            <div class="form-row"><label>MEMO (optional)</label><input id="t-memo" placeholder="e.g. Wire transfer" /></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn btn-success" onclick="performDeposit()">↑ Perform Deposit</button>
+            <span id="txn-feedback" style="font-size:12px;color:var(--muted)"></span>
+          </div>`}
+    </div>
+    <div class="card">
+      <div class="card-title">Transaction Ledger</div>
+      <table>
+        <thead><tr><th>TXN ID</th><th>Account</th><th>Customer</th><th>Amount</th><th>Balance After</th><th>Alert</th><th>Time</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function performDeposit() {
+  const acctId = document.getElementById('t-acct').value;
+  const amt = parseFloat(document.getElementById('t-amt').value);
+  const memo = document.getElementById('t-memo').value;
+  if (!acctId || !amt || amt <= 0) { alert('Select an account and enter a valid amount'); return; }
+  const acct = DB.accounts.find(a => a.id === acctId);
+  if (!acct) return;
+  acct.balance += amt;
+  const t = { id: 'T-' + DB.nextTxnId++, accountId: acctId, amount: amt, type: 'deposit', memo, balanceAfter: acct.balance, timestamp: new Date().toLocaleTimeString() };
+  DB.transactions.unshift(t);
+  const alerted = checkFedAlert(acct);
+  const fb = document.getElementById('txn-feedback');
+  if (fb) {
+    fb.textContent = alerted ? '⚠ FEDERAL ALERT TRIGGERED — Balance exceeds $1M' : '✓ Deposit recorded — no alert';
+    fb.style.color = alerted ? 'var(--red)' : 'var(--green)';
+  }
+  log(`Deposit $${amt.toLocaleString()} to ${acctId} — balance now $${acct.balance.toLocaleString()}${alerted ? ' ⚠ ALERT' : ''}`, alerted ? 'error' : 'info');
+  updateBadges();
+  renderTransactions();
+}
+
+// ─── ALERTS ───────────────────────────────────────────────────────────────────
+function renderAlerts() {
+  const p = document.getElementById('page-alerts');
+  const active = DB.alerts.filter(a => a.active);
+  const resolved = DB.alerts.filter(a => !a.active);
+
+  const alertCards = DB.alerts.length
+    ? DB.alerts.map(a => {
+        const acct = DB.accounts.find(x => x.id === a.accountId);
+        const cust = acct ? DB.customers.find(c => c.id === acct.customerId) : null;
+        return `<div class="fed-alert-row">
+          <div class="fed-header">
+            <div class="pulse-dot" style="${a.active ? '' : 'background:var(--dim);animation:none'}"></div>
+            <div class="fed-title">${a.id}</div>
+            <span class="tag ${a.active ? 'tag-red' : 'tag-gray'}" style="margin-left:auto">${a.active ? 'ACTIVE' : 'RESOLVED'}</span>
+          </div>
+          <div style="font-size:11px;color:#f87171;margin-bottom:4px">Account: ${a.accountId} · Customer: ${cust ? cust.name : a.customerId}</div>
+          <div style="font-size:11px;color:var(--muted)">Balance: $${a.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })} · Triggered: ${a.triggeredAt}</div>
+          <div style="font-size:11px;color:var(--dim);margin-top:4px;font-style:italic">${a.message}</div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state"><div class="empty-state-icon">✓</div><div class="empty-state-text">No federal alerts have been triggered</div></div>';
+
+  p.innerHTML = `
+    <div class="page-header"><div class="page-title">Federal Alert Dashboard</div><div class="page-sub">Simulated Federal Reserve Bank monitoring — $1,000,000 threshold</div></div>
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><div class="stat-label">Active Alerts</div><div class="stat-value ${active.length ? 'red' : 'green'}">${active.length}</div></div>
+      <div class="stat"><div class="stat-label">Resolved</div><div class="stat-value">${resolved.length}</div></div>
+      <div class="stat"><div class="stat-label">Total Triggered</div><div class="stat-value amber">${DB.alerts.length}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Alert Log — Federal Bank Notification System</div>
+      ${alertCards}
+    </div>
+  `;
+}
+
+// ─── AUDIT LOG ────────────────────────────────────────────────────────────────
+function renderAuditLog() {
+  const p = document.getElementById('page-auditlog');
+  const entries = DB.logs.length
+    ? DB.logs.map(l => `
+        <div class="log-entry">
+          <span class="log-time">${l.time}</span>
+          <span class="log-msg ${l.type}">${l.msg}</span>
+        </div>`).join('')
+    : '<div class="empty-state" style="padding:24px"><div class="empty-state-text">No activity logged yet</div></div>';
+
+  p.innerHTML = `
+    <div class="page-header"><div class="page-title">Audit Log</div><div class="page-sub">Chronological record of all test data operations</div></div>
+    <div class="card" style="padding:0">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div class="card-title" style="margin:0">${DB.logs.length} entries</div>
+        <button class="btn btn-ghost btn-sm" onclick="DB.logs=[];renderAuditLog()">Clear log</button>
+      </div>
+      <div style="max-height:600px;overflow-y:auto">${entries}</div>
+    </div>
+  `;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+updateBadges();
+log('Banking Test Portal initialized', 'info');
+log('Federal Bank relay connected — threshold: $1,000,000', 'success');
+navigate('dashboard');
+</script>
+</body>
+</html>
